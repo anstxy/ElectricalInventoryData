@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-26T07:25:10.278Z",
+  "items": [
+    {
+      "id": "e505c811-e2e6-4707-91a3-b12896cb7291",
+      "type": "触摸屏",
+      "brand": "西门子",
+      "model": "",
+      "quantity": 14,
+      "threshold": "",
+      "notes": "",
+      "photos": [
+        {
+          "name": "DQ-000001.jpg",
+          "path": "images/e505c811-e2e6-4707-91a3-b12896cb7291/02553bf1-db06-46e3-98fb-128f2aa9ce9d-DQ-000001.jpg",
+          "url": "https://raw.githubusercontent.com/anstxy/ElectricalInventoryData/main/images/e505c811-e2e6-4707-91a3-b12896cb7291/02553bf1-db06-46e3-98fb-128f2aa9ce9d-DQ-000001.jpg"
+        }
+      ]
+    },
+    {
+      "id": "13e710a7-b29d-40e4-88d4-4f6a553c0f4d",
+      "type": "触摸屏",
+      "brand": "西门子",
+      "model": "",
+      "quantity": 1,
+      "threshold": "",
+      "notes": "",
+      "photos": [
+        {
+          "name": "DQ-000001.jpg",
+          "path": "images/13e710a7-b29d-40e4-88d4-4f6a553c0f4d/58129fec-72df-4ac0-8597-937b3e2b8961-DQ-000001.jpg",
+          "url": "https://raw.githubusercontent.com/anstxy/ElectricalInventoryData/main/images/13e710a7-b29d-40e4-88d4-4f6a553c0f4d/58129fec-72df-4ac0-8597-937b3e2b8961-DQ-000001.jpg"
+        }
+      ]
+    }
+  ]
+}
