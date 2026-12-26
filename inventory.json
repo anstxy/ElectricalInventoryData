@@ -1,15 +1,15 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-26T07:33:44.465Z",
+  "updatedAt": "2026-12-26T07:50:23.778Z",
   "items": [
     {
       "id": "e505c811-e2e6-4707-91a3-b12896cb7291",
       "type": "触摸屏",
       "brand": "西门子",
-      "model": "",
+      "model": "6AV6 648-0DC11-3AX0",
       "quantity": 14,
       "threshold": "",
-      "notes": "",
+      "notes": "V4     7寸                                                                               SIMATIC HMI Smart 700 IE V4， 7寸 宽屏 TFT 显示屏， 1600 万色， RS-422/485 串行接口， 以太网(RJ45)接口， USB A 型主口， 支持 RTC 实时时钟， CE 证书， 通过 WinCC flexible SMART V4 进行组态",
       "photos": [
         {
           "name": "DQ-000001.jpg",
