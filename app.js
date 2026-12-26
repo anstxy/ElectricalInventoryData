@@ -9,6 +9,8 @@ const workerBase = () => String(cfg.workerUrl||"").replace(/\/+$/,"");
 const apiBase = () => `${workerBase()}/api/contents/`;
 const headers = () => ({Accept:"application/vnd.github+json"});
 const encodePath = p => p.split("/").map(encodeURIComponent).join("/");
+// 图片统一通过 Worker 读取，兼容旧数据中保存的 raw.githubusercontent.com 地址。
+const photoSrc = photo => photo?.path ? `${apiBase()}${encodePath(photo.path)}` : (photo?.url || "");
 const b64ToBytes = b64 => Uint8Array.from(atob(b64.replace(/\n/g,"")),c=>c.charCodeAt(0));
 const bytesToB64 = bytes => {let s=""; for(let i=0;i<bytes.length;i+=0x8000)s+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(s)};
 const safeName = n => n.normalize("NFKD").replace(/[^\w.-]+/g,"_").replace(/^_+|_+$/g,"").slice(-70)||"photo";
@@ -40,7 +42,7 @@ function render(){
 }
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function itemCard(x){
- const first=x.photos?.[0]?.url;const low=Number(x.quantity||0)<=Number(x.threshold||0);
+ const first=x.photos?.[0] ? photoSrc(x.photos[0]) : "";const low=Number(x.quantity||0)<=Number(x.threshold||0);
  return `<article class="item-card"><div class="item-image">${first?`<img src="${escapeHtml(first)}" alt="${escapeHtml(x.type)}" loading="lazy">`:'<span class="no-image">▧</span>'}${(x.photos?.length||0)>1?`<span class="photo-count">${x.photos.length} 张照片</span>`:""}</div><div class="item-content"><div class="item-type">${escapeHtml(x.type||"未分类")}</div><h3>${escapeHtml(x.model||"未填写型号")}</h3><div class="item-meta"><div>品牌<b>${escapeHtml(x.brand||"未填写")}</b></div><div>编号<b>${escapeHtml(x.id)}</b></div></div><div class="quantity"><strong>${Number(x.quantity)||0}</strong><span>件库存</span>${low&&x.threshold!==""?'<span class="low-stock">库存偏低</span>':""}</div>${x.notes?`<p class="notes">${escapeHtml(x.notes)}</p>`:""}<div class="card-actions"><button class="btn btn-secondary" data-edit="${escapeHtml(x.id)}">编辑</button><button class="btn btn-danger" data-delete="${escapeHtml(x.id)}">删除</button></div></div></article>`;
 }
 async function saveContent(path,bytes,message,sha=null){
@@ -61,7 +63,7 @@ async function uploadPhoto(file,itemId){
  const path=`images/${itemId}/${uid()}-${safeName(file.name)}`;
  const bytes=new Uint8Array(await file.arrayBuffer());
  await saveContent(path,bytes,`Upload original photo for ${itemId}`);
- return {name:file.name,path,url:`https://raw.githubusercontent.com/${settings.owner}/${settings.repo}/${encodeURIComponent(settings.branch)}/${path.split("/").map(encodeURIComponent).join("/")}`};
+ return {name:file.name,path,url:`${apiBase()}${encodePath(path)}`};
 }
 function openItem(item=null){
  $("itemDialogTitle").textContent=item?"编辑元件":"添加元件";$("editId").value=item?.id||"";
@@ -70,7 +72,7 @@ function openItem(item=null){
  $("itemPhotos").value="";newPhotoFiles=[];editingPhotos=(item?.photos||[]).map(p=>({...p}));renderPhotoPreview();$("itemStatus").textContent="";$("itemDialog").showModal();
 }
 function renderPhotoPreview(){
- $("photoPreview").innerHTML=editingPhotos.map((p,i)=>`<div class="photo-tile"><img src="${escapeHtml(p.url)}"><button type="button" data-remove-photo="${i}" aria-label="移除照片">×</button></div>`).join("")+
+ $("photoPreview").innerHTML=editingPhotos.map((p,i)=>`<div class="photo-tile"><img src="${escapeHtml(photoSrc(p))}"><button type="button" data-remove-photo="${i}" aria-label="移除照片">×</button></div>`).join("")+
  newPhotoFiles.map((f,i)=>`<div class="photo-tile"><img src="${URL.createObjectURL(f)}"><button type="button" data-remove-new="${i}" aria-label="移除新照片">×</button></div>`).join("");
 }
 async function saveItem(){
@@ -95,7 +97,7 @@ async function exportBackup(){
  const zip=new JSZip();zip.file("inventory.json",JSON.stringify(inventory,null,2));const folder=zip.folder("images");
  try{
   for(const item of inventory.items)for(const photo of item.photos||[]){
-   const r=await fetch(photo.url);if(!r.ok)throw new Error(`下载照片失败：${photo.name}`);
+   const r=await fetch(photoSrc(photo));if(!r.ok)throw new Error(`下载照片失败：${photo.name}`);
    folder.file(`${item.id}/${photo.name}`,await r.blob());
   }
   const blob=await zip.generateAsync({type:"blob"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`电气元件库存备份-${new Date().toISOString().slice(0,10)}.zip`;a.click();URL.revokeObjectURL(a.href);setMessage("备份文件已生成。");
