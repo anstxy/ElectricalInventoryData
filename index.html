@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#172033">
+  <title>电气元件库存管理</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">E</span><div><strong>电气元件库存</strong><small>Electrical Inventory</small></div></div>
+  <div class="top-actions"><span id="connection" class="status">正在连接…</span></div>
+</header>
+<main class="container">
+  <section class="intro">
+    <div><p class="eyebrow">WAREHOUSE MANAGEMENT</p><h1>元件库存管理</h1><p class="muted">所有访问者均可直接添加、修改和删除库存</p></div>
+    <div class="summary"><div><span>元件种类</span><b id="itemCount">—</b></div><div><span>库存总数</span><b id="stockCount">—</b></div></div>
+  </section>
+  <section class="toolbar panel">
+    <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="搜索型号、品牌、类型或备注…"></label>
+    <select id="typeFilter"><option value="">全部类型</option></select>
+    <button id="addBtn" class="btn btn-primary" hidden>＋ 添加元件</button>
+    <button id="exportBtn" class="btn btn-secondary">导出备份</button>
+    <button id="refreshBtn" class="btn btn-secondary">刷新</button>
+  </section>
+  <div id="message" class="message" role="status"></div>
+  <section id="inventoryGrid" class="inventory-grid"></section>
+  <section id="emptyState" class="empty panel" hidden><div class="empty-icon">▤</div><h2>暂时没有找到元件</h2><p>可以尝试更换搜索关键词，或可直接添加新元件。</p></section>
+  <footer>库存数据由 GitHub 仓库保存 · 所有访客均可编辑</footer>
+</main>
+
+<dialog id="itemDialog" class="dialog wide">
+  <form method="dialog" class="dialog-head"><div><p class="eyebrow">ITEM DETAILS</p><h2 id="itemDialogTitle">添加元件</h2></div><button class="icon-btn" aria-label="关闭">×</button></form>
+  <div class="dialog-body">
+    <input id="editId" type="hidden">
+    <div class="form-grid">
+      <label class="span-2">产品类型 <em>*</em><input id="itemType" required placeholder="例如：交流接触器、PLC、变频器"></label>
+      <label>产品品牌<input id="itemBrand" placeholder="例如：西门子、欧姆龙"></label>
+      <label>产品型号<input id="itemModel" placeholder="填写完整型号"></label>
+      <label>库存数量 <em>*</em><input id="itemQuantity" type="number" min="0" step="1" value="0" required></label>
+      <label>库存预警值<input id="itemThreshold" type="number" min="0" step="1" placeholder="选填"></label>
+      <label class="span-2">备注<textarea id="itemNotes" rows="3" placeholder="存放位置、成色、配件情况等"></textarea></label>
+      <label class="span-2">产品照片（可多选，保留原文件，不压缩）<input id="itemPhotos" type="file" accept="image/*" multiple><small class="hint">建议单张不超过 8 MB。已上传照片可在下方移除。</small></label>
+    </div>
+    <div id="photoPreview" class="photo-preview"></div>
+    <div class="row-actions"><button id="saveItemBtn" type="button" class="btn btn-primary">保存元件</button><button id="cancelItemBtn" type="button" class="btn btn-secondary">取消</button></div>
+    <p id="itemStatus" class="hint"></p>
+  </div>
+</dialog>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="./config.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
